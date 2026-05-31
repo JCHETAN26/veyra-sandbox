@@ -32,5 +32,11 @@ def apply_cdc(spark: SparkSession) -> None:
 
 
 if __name__ == "__main__":
-    spark = SparkSession.builder.appName("customer_cdc").getOrCreate()
+    spark = (
+        SparkSession.builder
+        .appName("customer_cdc")
+        .config("spark.executor.memory", "8g")
+        .config("spark.executor.memoryOverhead", "2g")
+        .getOrCreate()
+    )
     apply_cdc(spark)
