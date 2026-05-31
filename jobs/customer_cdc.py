@@ -15,8 +15,9 @@ def apply_cdc(spark: SparkSession) -> None:
     events = spark.read.json("s3://prod-events/customer_cdc/2026-05-30/")
     customers = spark.table("warehouse.customers")
 
-    # BUG: events.customer_id is now string but customers.customer_id is
-    # still long. The implicit join cast fails on the executor.
+    # FIX: Cast customer_id from String to Long to match the customers table schema
+    events = events.withColumn("customer_id", F.col("customer_id").cast("long"))
+
     merged = events.join(customers, on="customer_id", how="left")
 
     result = (
