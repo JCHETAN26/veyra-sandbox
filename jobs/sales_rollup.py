@@ -11,6 +11,10 @@ from pyspark.sql import SparkSession, functions as F
 
 
 def rollup(spark: SparkSession) -> None:
+    # Enable Adaptive Query Execution with skew join optimization
+    spark.conf.set("spark.sql.adaptive.enabled", "true")
+    spark.conf.set("spark.sql.adaptive.skewJoin.enabled", "true")
+
     sales = spark.read.parquet("s3://prod-events/sales/2026-05-31/")
     customers = spark.table("warehouse.customers")
 
