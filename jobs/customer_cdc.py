@@ -12,6 +12,10 @@ from pyspark.sql import SparkSession, functions as F
 
 
 def apply_cdc(spark: SparkSession) -> None:
+    # Configure executor memory to prevent OOM during shuffle-heavy operations
+    spark.conf.set("spark.executor.memory", "8g")
+    spark.conf.set("spark.executor.memoryOverhead", "2g")
+
     events = spark.read.json("s3://prod-events/customer_cdc/2026-05-30/")
     customers = spark.table("warehouse.customers")
 
